@@ -126,10 +126,9 @@ jupyter notebook FineTuning.ipynb
 
 | # | Name | Student ID | Contribution |
 |---|---|---|---|
-| 1 | *(Team Leader)* | *(ID)* | *(e.g., Data pipeline, preprocessing & EDA)* |
-| 2 | *(Member 2)* | *(ID)* | *(e.g., Full Fine-Tuning & LoRA implementation)* |
-| 3 | *(Member 3)* | *(ID)* | *(e.g., IA³ & ReFT implementation)* |
-| 4 | *(Member 4)* | *(ID)* | *(e.g., 1-Layer BiLSTM baseline)* |
-| 5 | *(Member 5)* | *(ID)* | *(e.g., Evaluation metrics, plots & error analysis)* |
-| 6 | *(Member 6)* | *(ID)* | *(e.g., Bonus Hybrid PEFT 3-seed study & Gradio demo)* |
-| 7 | *(Member 7)* | *(ID)* | *(e.g., Report writing & presentation slides)* |
+| 1 | *(Yara Mohamed)* | *(212300702)* |
+| 2 | *(Malak Usama)* | *(212300451)* |
+| 3 | *(Malak Essam)* | *(212300458)* |
+| 4 | *(Menna Samir)* | *(212300468)* |
+| 5 | *(Wisal Metwaly)* | *(212300991)* |
+| 6 | *(Seif El-din Khaled)* | *(212300210)* |
