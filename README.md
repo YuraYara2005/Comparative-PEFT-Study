@@ -58,26 +58,13 @@ All four DistilBERT configurations match the paper's **Table 1** trainable param
 
 ```text
 .
-├── FineTuning.ipynb                       # Authoritative complete integrated notebook (all sections end-to-end)
-├── notebooks/                             # Individual contributor notebooks separated for 6 GitHub members
-│   ├── CONTRIBUTION_GUIDE.md              # Member allocation, dependencies, branch names & PR instructions
-│   ├── member_1_setup.ipynb               # Member 1: Setup, config, dataset acquisition & report checklist
-│   ├── member_2_preprocessing.ipynb       # Member 2: Preprocessing, EDA & DataLoaders
-│   ├── member_3_models.ipynb              # Member 3: Model architectures & PEFT implementation
-│   ├── member_4_training.ipynb            # Member 4: Training engine, evaluation functions & training curves
-│   ├── member_5_bilstm.ipynb              # Member 5: 1-Layer BiLSTM baseline
-│   └── member_6_evaluation.ipynb          # Member 6: Experiment execution & final evaluation
-├── requirements.txt                       # Python dependencies
-├── README.md                              # Project overview and instructions
-├── data/                                  # Auto-created on run (stores raw train.csv & test.csv)
-├── checkpoints/                           # Auto-created on run (per-model checkpoints for instant auto-resume)
-└── results/                               # Auto-created on run (metrics JSON/CSV, curves, confusion matrices, frontier plot)
+├── FineTuning.ipynb     # Main end-to-end notebook (data, EDA, all 5 models, plots, bonus, Gradio demo)
+├── requirements.txt     # Python dependencies
+├── README.md            # Project overview and instructions
+├── data/                # Auto-created on run (stores raw train.csv & test.csv)
+├── checkpoints/         # Auto-created on run (per-model checkpoints for instant auto-resume)
+└── results/             # Auto-created on run (metrics JSON/CSV, curves, confusion matrices, frontier plot)
 ```
-
-### Complete Project vs. Individual Member Notebooks
-
-- **`FineTuning.ipynb`** is the **complete, authoritative integrated project**. Run this notebook to reproduce the full end-to-end pipeline (data acquisition → preprocessing → model verification → training/validation → 38,000-review test evaluation → plots).
-- **`notebooks/member_*.ipynb`** are **separated individual contributions** extracted verbatim from `FineTuning.ipynb` so each of the 6 team members can commit and open a Pull Request for their assigned portion on GitHub (excluding the optional bonus Hybrid LoRA+ReFT and Gradio GUI cells). Clearly labeled shared prerequisite cells (setup/imports/config) are included where needed; see [notebooks/CONTRIBUTION_GUIDE.md](notebooks/CONTRIBUTION_GUIDE.md) for the full cell mapping, dependency details, and Git workflow.
 
 ---
 
