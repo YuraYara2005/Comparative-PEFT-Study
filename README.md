@@ -42,7 +42,7 @@ All four DistilBERT configurations match the paper's **Table 1** trainable param
 | **LoRA** | Reparameterization | `739,586` | `1.093%` | Low-rank adapters (`r=8, α=16`) on `q_lin`, `v_lin` + `pre_classifier` & `classifier` |
 | **$\text{IA}^3$** | Additive (Rescaling) | `601,346` | `0.890%` | Rescaling vectors on `k_lin`, `v_lin` + `pre_classifier` & `classifier` |
 | **ReFT** | Selective Tuning | `19,970` | `0.030%` | 12 transformer-block LayerNorms (`sa_layer_norm`, `output_layer_norm`) + `classifier` |
-| **1-Layer BiLSTM** | Simple Course Baseline | Trained from scratch | — | `Embedding(V, 128)` → `1-layer BiLSTM(128×2)` → Masked Mean Pool → `Linear(256, 2)` |
+| **1-Layer BiLSTM** | Simple Course Baseline | `949,634` | `100.000%` *(of BiLSTM)* | `Embedding(5351, 128)` → `1-layer BiLSTM(128×2)` → Masked Mean Pool → `Linear(256, 2)` |
 | **Hybrid LoRA+ReFT** *(Bonus)* | Hybrid PEFT | `758,018` | `1.120%` | LoRA (`739,586`) + 12 transformer-block LayerNorms (`18,432`), evaluated over 3 seeds |
 
 ### Shared Hyperparameters (Paper Methods)
@@ -61,9 +61,10 @@ All four DistilBERT configurations match the paper's **Table 1** trainable param
 ├── FineTuning.ipynb     # Main end-to-end notebook (data, EDA, all 5 models, plots, bonus, Gradio demo)
 ├── requirements.txt     # Python dependencies
 ├── README.md            # Project overview and instructions
-├── data/                # Auto-created on run (stores raw train.csv & test.csv)
+├── Report/                
+├── notebooks/
 ├── checkpoints/         # Auto-created on run (per-model checkpoints for instant auto-resume)
-└── results/             # Auto-created on run (metrics JSON/CSV, curves, confusion matrices, frontier plot)
+└── images/             # Auto-created on run (metrics JSON/CSV, curves, confusion matrices, frontier plot)
 ```
 
 ---
@@ -104,31 +105,56 @@ jupyter notebook FineTuning.ipynb
 
 ## 6. Results Summary
 
-> Run `FineTuning.ipynb` on a T4 GPU and copy the final test table from `results/comparison_table.csv` below.
+All test results below are evaluated **once** on the held-out official Yelp Review Polarity test set (`n = 38,000`: 19,000 Negative, 19,000 Positive) using the best validation checkpoint (seed `42`, NVIDIA Tesla T4 GPU).
 
-| Method | Paper Amazon Acc | Paper Amazon Macro-F1 | Paper Peak GPU (MB) | Yelp Acc | Yelp Macro-F1 | Yelp Peak GPU (MB) | Trainable Params |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| **Full Fine-Tuning** | 0.5000 | 0.3333 | 1431.91 | *(fill)* | *(fill)* | *(fill)* | 66,955,010 |
-| **$\text{IA}^3$** | 0.8737 | 0.8737 | 773.81 | *(fill)* | *(fill)* | *(fill)* | 601,346 |
-| **ReFT** | 0.8890 | 0.8890 | 668.71 | *(fill)* | *(fill)* | *(fill)* | 19,970 |
-| **LoRA** | **0.9092** | **0.9092** | 796.12 | *(fill)* | *(fill)* | *(fill)* | 739,586 |
-| **1-Layer BiLSTM** *(Baseline)* | — | — | — | *(fill)* | *(fill)* | *(fill)* | *(fill)* |
+### Unified Test-Set Comparison (Paper Amazon vs. Our Yelp vs. Course Baseline)
 
-**Generated Figures (saved in `results/`):**
-- `results/eda_yelp.png` — Class balance & token-length truncation analysis at `max_length=128`
-- `results/training_curves.png` — Training & validation Loss and Macro-F1 curves
-- `results/confusion_matrices.png` — Test-set confusion matrices (`n = 38,000`)
-- `results/efficiency_frontier.png` — Macro-F1 vs. Trainable Parameters and Peak GPU Memory
+| Method | Paper Amazon Acc | Paper Amazon Macro-F1 | Paper Peak GPU (MB) | Yelp Acc | Yelp Macro-F1 | Yelp Peak GPU (MB) | Trainable Params | Best Epoch | Train Time (s) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **Full Fine-Tuning** | 0.5000 | 0.3333 | 1,431.91 | 0.5000 | 0.3333 | 1,437.54 | 66,955,010 | 1 | 70.7 |
+| **$\text{IA}^3$** | 0.8737 | 0.8737 | 773.81 | 0.8655 | 0.8654 | 778.81 | 601,346 | 3 | 54.8 |
+| **ReFT** | 0.8890 | 0.8890 | 668.71 | 0.8866 | 0.8865 | 672.71 | 19,970 | 5 | 54.4 |
+| **LoRA** | **0.9092** | **0.9092** | 796.12 | **0.8923** | **0.8922** | 801.11 | 739,586 | 3 | 57.7 |
+| **1-Layer BiLSTM** *(Baseline)* | — | — | — | 0.7804 | 0.7802 | 125.48 | 949,634 | 7 | 4.6 |
+
+### Per-Class Precision, Recall, and F1 on Yelp Polarity Test Set (`n = 38,000`)
+
+| Method | Neg Precision | Neg Recall | Neg F1 | Pos Precision | Pos Recall | Pos F1 |
+|---|---:|---:|---:|---:|---:|---:|
+| **Full Fine-Tuning** | 0.0000 | 0.0000 | 0.0000 | 0.5000 | 1.0000 | 0.6667 |
+| **$\text{IA}^3$** | 0.8893 | 0.8349 | 0.8613 | 0.8445 | 0.8961 | 0.8695 |
+| **ReFT** | 0.8801 | 0.8951 | 0.8875 | 0.8932 | 0.8781 | 0.8856 |
+| **LoRA** | 0.8817 | 0.9061 | 0.8937 | 0.9034 | 0.8785 | 0.8908 |
+| **1-Layer BiLSTM** *(Baseline)* | 0.7978 | 0.7512 | 0.7738 | 0.7649 | 0.8096 | 0.7866 |
+
+### Bonus: 3-Seed Comparison — Original LoRA vs. Hybrid LoRA+ReFT (`seeds = 42, 123, 2025`)
+
+| Method | Seed | Val Macro-F1 | Test Accuracy | Test Macro-F1 | Trainable Params | Peak GPU (MB) |
+|---|---|---:|---:|---:|---:|---:|
+| **LoRA** | 42 | 0.8749 | 0.8923 | 0.8922 | 739,586 | 801.11 |
+| **LoRA** | 123 | 0.8849 | 0.8892 | 0.8891 | 739,586 | 801.11 |
+| **LoRA** | 2025 | 0.8790 | 0.8881 | 0.8880 | 739,586 | 801.11 |
+| **LoRA (3-Seed Mean ± Std)** | — | **0.8796 ± 0.0050** | **0.8899 ± 0.0022** | **0.8898 ± 0.0022** | 739,586 | 801.11 ± 0.00 |
+| **Hybrid LoRA+ReFT** | 42 | 0.8870 | 0.8937 | 0.8936 | 758,018 | 801.26 |
+| **Hybrid LoRA+ReFT** | 123 | 0.8829 | 0.8882 | 0.8881 | 758,018 | 801.26 |
+| **Hybrid LoRA+ReFT** | 2025 | 0.8840 | 0.8887 | 0.8887 | 758,018 | 801.26 |
+| **Hybrid (3-Seed Mean ± Std)** | — | **0.8846 ± 0.0021** | **0.8902 ± 0.0030** | **0.8901 ± 0.0030** | 758,018 | 801.26 ± 0.00 |
+
+**Generated Figures (saved in `images/`):**
+- `images/classBalance&TokenLength` — Class balance & token-length truncation analysis at `max_length=128`
+- `images/download.png` — Training & validation Loss and Macro-F1 curves
+- `images/download (1).png` — Test-set confusion matrices (`n = 38,000`)
+- `images/download (2).png` — Macro-F1 vs. Trainable Parameters and Peak GPU Memory
 
 ---
 
 ## 7. Team Members & Contributions
 
-| # | Name | Student ID | Contribution |
-|---|---|---|---|
-| 1 | *(Yara Mohamed)* | *(212300702)* |
-| 2 | *(Malak Usama)* | *(212300451)* |
-| 3 | *(Malak Essam)* | *(212300458)* |
-| 4 | *(Menna Samir)* | *(212300468)* |
-| 5 | *(Wisal Metwaly)* | *(212300991)* |
-| 6 | *(Seif El-din Khaled)* | *(212300210)* |
+| # | Name | Student ID 
+|---|---|---
+| 1 | *(Yara Mohamed)* | *(212300702)* 
+| 2 | *(Malak Usama)* | *(212300451)* 
+| 3 | *(Malak Essam)* | *(212300458)* 
+| 4 | *(Menna Samir)* | *(212300468)* 
+| 5 | *(Wisal Metwaly)* | *(212300991)* 
+| 6 | *(Seif El-din Khaled)* | *(212300210)* 
